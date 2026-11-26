@@ -162,7 +162,10 @@ class _RouteHistoryContentState extends State<_RouteHistoryContent> {
               .map(
                 (s) => DropdownMenuItem(
                   value: s.id,
-                  child: Text(s.name, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    s.phone.isNotEmpty ? '${s.name} (${s.phone})' : s.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               )
               .toList(),

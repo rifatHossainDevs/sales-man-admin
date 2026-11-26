@@ -108,7 +108,14 @@ class RouteHistoryViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      _salesmen = await _salesmenRepository.getSalesmen(companyId: companyId);
+      final loaded = await _salesmenRepository.getSalesmen(companyId: companyId);
+      final sorted = List<SalesmanModel>.from(loaded)
+        ..sort((a, b) {
+          final orderCmp = b.totalOrders.compareTo(a.totalOrders);
+          if (orderCmp != 0) return orderCmp;
+          return b.totalCollected.compareTo(a.totalCollected);
+        });
+      _salesmen = sorted;
       if ((_selectedSalesmanId == null ||
               !_salesmen.any((s) => s.id == _selectedSalesmanId)) &&
           _salesmen.isNotEmpty) {
