@@ -89,7 +89,7 @@ class OrdersRepository {
             final paidAmt = (paymentStatus == 'Paid' && rawPaid <= 0) ? totalAmt : rawPaid;
 
             final retailerOwner = (matchedStore['storeOwnerName'] ?? customer['fullName'] ?? customer['storeOwnerName'] ?? customer['ownerName'] ?? 'Customer').toString();
-            final retailerName = (matchedStore['storeName'] ?? customer['storeName'] ?? retailerOwner).toString();
+            final retailerName = (matchedStore['storeName'] ?? customer['storeName'] ?? retailerOwner).toString().toUpperCase();
             final retailerPhone = (matchedStore['phone'] ?? customer['phone'] ?? salesman['phone'] ?? '').toString();
             final retailerAddress = (item['shippingAddress'] ?? matchedStore['address'] ?? customer['address'] ?? 'Dhaka').toString();
 
@@ -168,7 +168,7 @@ class OrdersRepository {
           final paidAmt = (paymentStatus == 'Paid' && rawPaid <= 0) ? totalAmt : rawPaid;
 
           final retailerOwner = (storeInfo['storeOwnerName'] ?? customer['fullName'] ?? customer['storeOwnerName'] ?? customer['ownerName'] ?? 'Customer').toString();
-          final retailerName = (storeInfo['storeName'] ?? customer['storeName'] ?? retailerOwner).toString();
+          final retailerName = (storeInfo['storeName'] ?? customer['storeName'] ?? retailerOwner).toString().toUpperCase();
           final retailerPhone = (storeInfo['phone'] ?? customer['phone'] ?? '').toString();
           final retailerAddress = (item['shippingAddress'] ?? storeInfo['address'] ?? customer['address'] ?? 'Dhaka').toString();
 

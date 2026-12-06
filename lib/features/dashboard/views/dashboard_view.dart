@@ -68,6 +68,7 @@ class _DashboardViewContent extends StatelessWidget {
                 AppTopbar(
                   title: 'Dashboard',
                   subtitle: _getTodaySubtitle(context),
+                  onSearchChanged: viewModel.setSearchQuery,
                 ),
                 Expanded(
                   child: viewModel.isLoading

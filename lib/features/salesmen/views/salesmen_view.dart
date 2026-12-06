@@ -43,9 +43,10 @@ class _SalesmenViewContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Salesmen',
                   subtitle: 'Approve new accounts and manage your field team',
+                  onSearchChanged: viewModel.setSearchQuery,
                 ),
 
                 Expanded(

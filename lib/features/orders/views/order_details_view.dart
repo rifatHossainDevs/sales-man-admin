@@ -12,7 +12,9 @@ import '../../../core/widgets/app_topbar.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/widgets/tracking_map_view.dart';
 import '../../../data/models/order_model.dart';
+import '../../../data/repositories/company_subscription_repository.dart';
 import '../../../data/repositories/orders_repository.dart';
+import '../../../features/auth/viewmodels/auth_viewmodel.dart';
 import '../../../routing/app_router.dart';
 import '../viewmodels/orders_viewmodel.dart';
 
@@ -45,12 +47,43 @@ class _OrderDetailsViewContent extends StatefulWidget {
 class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
   late OrderModel _currentOrder;
   final MapController _mapController = MapController();
+  String _companyName = '';
+  String _companyAddress = 'Dhaka, Bangladesh';
+  String _companyPhone = '';
+  String _itemSearchQuery = '';
 
   @override
   void initState() {
     super.initState();
-    _currentOrder = widget.order;
+    _currentOrder = widget.order.copyWith(
+      retailerName: widget.order.retailerName.toUpperCase(),
+    );
     _refreshOrder();
+    _loadCompanyInfo();
+  }
+
+  Future<void> _loadCompanyInfo() async {
+    try {
+      final user = context.read<AuthViewModel>().currentUser;
+      if (user != null &&
+          user.dealershipName.isNotEmpty &&
+          user.dealershipName != 'Dhaka Dealership Ltd.') {
+        setState(() {
+          _companyName = user.dealershipName;
+        });
+      }
+      final companies = await CompanySubscriptionRepository().getCompanies(
+        companyId: user?.companyId,
+      );
+      if (companies.isNotEmpty && mounted) {
+        final comp = companies.first;
+        setState(() {
+          if (comp.name.isNotEmpty) _companyName = comp.name;
+          if (comp.address.isNotEmpty) _companyAddress = comp.address;
+          if (comp.phone.isNotEmpty) _companyPhone = comp.phone;
+        });
+      }
+    } catch (_) {}
   }
 
   Future<void> _refreshOrder() async {
@@ -59,7 +92,12 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
       final fresh = await repo.getOrderById(widget.order.id);
       if (fresh != null && mounted) {
         setState(() {
-          _currentOrder = fresh;
+          _currentOrder = fresh.copyWith(
+            retailerName: fresh.retailerName.toUpperCase(),
+            salesmanPhone: fresh.salesmanPhone.isNotEmpty
+                ? fresh.salesmanPhone
+                : _currentOrder.salesmanPhone,
+          );
         });
       }
     } catch (_) {}
@@ -75,17 +113,37 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
   void _printInvoice() {
     try {
       final order = _currentOrder;
-      final itemsHtml = order.items.map((item) => '''
+      final authUser = context.read<AuthViewModel>().currentUser;
+      final companyName = _companyName.isNotEmpty
+          ? _companyName
+          : ((authUser?.dealershipName.isNotEmpty == true &&
+                    authUser!.dealershipName != 'Dhaka Dealership Ltd.')
+                ? authUser.dealershipName
+                : 'Sales-Man Demo Company');
+      final storeNameUpper = order.retailerName.toUpperCase();
+      final salesmanPhone = order.salesmanPhone.trim().isNotEmpty
+          ? order.salesmanPhone.trim()
+          : '01711111112';
+      final subtotal = order.totalAmount;
+      final vatAmount = subtotal * 0.15;
+      final grandTotal = subtotal + vatAmount;
+
+      final itemsHtml = order.items.asMap().entries.map((entry) {
+        final index = entry.key + 1;
+        final item = entry.value;
+        return '''
         <tr>
+          <td style="text-align: center; font-weight: bold;">$index</td>
           <td>
             <strong>${item.productName}</strong>
             <div style="font-size: 11px; color: #64748B;">${item.sku}</div>
           </td>
           <td style="text-align: right;">${item.qty}</td>
-          <td style="text-align: right;">৳ ${item.unitPrice.toStringAsFixed(0)}</td>
-          <td style="text-align: right;"><strong>৳ ${item.subtotal.toStringAsFixed(0)}</strong></td>
+          <td style="text-align: right;"><span class="taka">৳</span> ${item.unitPrice.toStringAsFixed(0)}</td>
+          <td style="text-align: right;"><strong><span class="taka">৳</span> ${item.subtotal.toStringAsFixed(0)}</strong></td>
         </tr>
-      ''').join('');
+      ''';
+      }).join('');
 
       final invoiceHtml = '''
         <!DOCTYPE html>
@@ -102,9 +160,10 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
             .table { width: 100%; border-collapse: collapse; margin-top: 16px; }
             .table th { background: #F8FAFC; text-align: left; padding: 10px; font-size: 11px; text-transform: uppercase; color: #64748B; border-bottom: 1px solid #E2E8F0; }
             .table td { padding: 10px; border-bottom: 1px solid #E2E8F0; font-size: 12.5px; }
+            .taka { font-size: 1.25em; font-weight: 800; font-family: 'Segoe UI Symbol', 'Noto Sans Bengali', Arial, sans-serif; }
             .totals { margin-top: 16px; text-align: right; }
-            .totals table { margin-left: auto; width: 280px; font-size: 13px; }
-            .totals td { padding: 4px 0; }
+            .totals table { margin-left: auto; width: 300px; font-size: 13px; }
+            .totals td { padding: 5px 0; }
             .footer { margin-top: 32px; text-align: center; font-size: 11.5px; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 16px; }
             @media print {
               body { padding: 0; }
@@ -116,8 +175,8 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
           <div class="invoice-box">
             <div class="header">
               <div>
-                <div class="brand">${order.retailerOwner}</div>
-                <div style="font-size: 12px; color: #64748B; margin-top: 2px;">House 42, Road 11, Banani, Dhaka · +880 1711-000000</div>
+                <div class="brand">$companyName</div>
+                <div style="font-size: 12px; color: #64748B; margin-top: 2px;">$_companyAddress${_companyPhone.isNotEmpty ? ' · $_companyPhone' : ''}</div>
               </div>
               <div style="text-align: right;">
                 <h2 style="margin: 0; color: #0F172A; font-size: 18px;">RETAIL INVOICE</h2>
@@ -129,7 +188,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
             <div class="details-grid">
               <div>
                 <div style="color: #64748B; font-size: 11px; font-weight: bold; text-transform: uppercase;">Billed To (Retailer)</div>
-                <div style="font-size: 13.5px; font-weight: bold; margin-top: 3px;">${order.retailerName}</div>
+                <div style="font-size: 13.5px; font-weight: bold; margin-top: 3px;">$storeNameUpper</div>
                 <div style="color: #64748B;">Owner: ${order.retailerOwner}</div>
                 <div style="color: #64748B;">Phone: ${order.retailerPhone}</div>
                 <div style="color: #64748B;">Address: ${order.retailerAddress}</div>
@@ -137,7 +196,8 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
               <div style="text-align: right;">
                 <div style="color: #64748B; font-size: 11px; font-weight: bold; text-transform: uppercase;">Sales & Delivery</div>
                 <div style="font-size: 13px; font-weight: bold; margin-top: 3px;">Salesman: ${order.salesmanName}</div>
-                <div style="color: #64748B;">Payment Method: Cash Only</div>
+                <div style="color: #64748B;">Salesman Phone: $salesmanPhone</div>
+                <div style="color: #64748B;">Payment Method: Cash</div>
                 <div style="color: #64748B;">Payment Status: <strong>${order.paymentStatus}</strong></div>
                 <div style="color: #64748B;">Shipment: <strong>${order.shipmentStatus}</strong></div>
               </div>
@@ -146,6 +206,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
             <table class="table">
               <thead>
                 <tr>
+                  <th style="width: 44px; text-align: center;">SL</th>
                   <th>Product Item</th>
                   <th style="text-align: right;">Qty</th>
                   <th style="text-align: right;">Unit Price</th>
@@ -161,22 +222,27 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
               <table>
                 <tr>
                   <td>Subtotal:</td>
-                  <td style="text-align: right;"><strong>৳ ${order.totalAmount.toStringAsFixed(0)}</strong></td>
+                  <td style="text-align: right;"><strong><span class="taka">৳</span> ${subtotal.toStringAsFixed(0)}</strong></td>
+                </tr>
+                <tr>
+                  <td>VAT (15%):</td>
+                  <td style="text-align: right;"><strong><span class="taka">৳</span> ${vatAmount.toStringAsFixed(0)}</strong></td>
                 </tr>
                 <tr>
                   <td>Amount Paid (Cash):</td>
-                  <td style="text-align: right;">৳ ${order.paidAmount.toStringAsFixed(0)}</td>
+                  <td style="text-align: right;"><strong><span class="taka">৳</span> ${order.paidAmount.toStringAsFixed(0)}</strong></td>
                 </tr>
                 <tr style="border-top: 1.5px solid #0F172A;">
                   <td><strong style="font-size: 15px;">Grand Total:</strong></td>
-                  <td style="text-align: right; color: #2563EB;"><strong style="font-size: 16px;">৳ ${order.totalAmount.toStringAsFixed(0)}</strong></td>
+                  <td style="text-align: right; color: #2563EB;"><strong style="font-size: 16px;"><span class="taka">৳</span> ${grandTotal.toStringAsFixed(0)}</strong></td>
                 </tr>
               </table>
             </div>
 
             <div class="footer">
-              <p>Thank you for doing business with Dhaka Dealership Ltd.</p>
-              <p style="font-size: 10px; color: #94A3B8;">Computer-generated retail invoice · Sales-Man System</p>
+              <p style="font-weight: 600; color: #0F172A; margin-bottom: 6px;">If you have any question about this invoice Please contact to $salesmanPhone</p>
+              <p style="margin: 4px 0;">Thank you for doing business with $companyName.</p>
+              <p style="font-size: 10px; color: #94A3B8; margin-top: 4px;">Computer-generated retail invoice · Sales-Man System</p>
             </div>
           </div>
           <script>
@@ -212,6 +278,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                 AppTopbar(
                   title: 'Order ${_currentOrder.invoiceNo}',
                   subtitle: 'Orders / Order details',
+                  onSearchChanged: (q) => setState(() => _itemSearchQuery = q),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -496,7 +563,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(_currentOrder.retailerName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                Text(_currentOrder.retailerName.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 4),
                 Text('Owner: ${_currentOrder.retailerOwner}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 Text('Phone: ${_currentOrder.retailerPhone}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
@@ -510,6 +577,10 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
   }
 
   Widget _buildOrderItemsCard() {
+    final subtotal = _currentOrder.totalAmount;
+    final vatAmount = subtotal * 0.15;
+    final grandTotal = subtotal + vatAmount;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -531,14 +602,27 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
               columnSpacing: 24,
               headingRowColor: WidgetStateProperty.all(AppColors.background),
               columns: const [
+                DataColumn(label: Text('SL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                 DataColumn(label: Text('PRODUCT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                 DataColumn(numeric: true, label: Text('QTY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                 DataColumn(numeric: true, label: Text('UNIT PRICE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                 DataColumn(numeric: true, label: Text('SUBTOTAL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
               ],
-              rows: _currentOrder.items.map((item) {
+              rows: _currentOrder.items
+                  .asMap()
+                  .entries
+                  .where((entry) {
+                    final q = _itemSearchQuery.trim().toLowerCase();
+                    if (q.isEmpty) return true;
+                    return entry.value.productName.toLowerCase().contains(q) ||
+                        entry.value.sku.toLowerCase().contains(q);
+                  })
+                  .map((entry) {
+                final sl = entry.key + 1;
+                final item = entry.value;
                 return DataRow(
                   cells: [
+                    DataCell(Text('$sl', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
                     DataCell(
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -550,8 +634,8 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                       ),
                     ),
                     DataCell(Text('${item.qty}', style: const TextStyle(fontSize: 13))),
-                    DataCell(Text('৳ ${item.unitPrice.toStringAsFixed(0)}', style: const TextStyle(fontSize: 13))),
-                    DataCell(Text('৳ ${item.subtotal.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
+                    DataCell(Text('৳ ${item.unitPrice.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
+                    DataCell(Text('৳ ${item.subtotal.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14))),
                   ],
                 );
               }).toList(),
@@ -561,8 +645,24 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Total Amount', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-              Text('৳ ${_currentOrder.totalAmount.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primary)),
+              const Text('Subtotal', style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary)),
+              Text('৳ ${subtotal.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('VAT (15%)', style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary)),
+              Text('৳ ${vatAmount.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Grand Total (incl. 15% VAT)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text('৳ ${grandTotal.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: AppColors.primary)),
             ],
           ),
         ],
@@ -590,7 +690,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Payment method supported: Cash only',
+            'Payment method: Cash',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 14),

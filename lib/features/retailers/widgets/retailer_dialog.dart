@@ -59,7 +59,7 @@ class _RetailerDialogState extends State<RetailerDialog> {
 
     final model = RetailerModel(
       id: widget.retailer?.id ?? 'ret_${DateTime.now().millisecondsSinceEpoch}',
-      storeName: _storeNameController.text.trim(),
+      storeName: _storeNameController.text.trim().toUpperCase(),
       ownerName: _ownerNameController.text.trim(),
       phone: _phoneController.text.trim(),
       address: _addressController.text.trim(),

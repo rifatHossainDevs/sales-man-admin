@@ -239,7 +239,7 @@ class RetailersRepository {
                   'Area $areaNo')
               .toString();
 
-          final storeName = (ov['storeName'] ?? item['storeName'] ?? 'Retail Store').toString();
+          final storeName = (ov['storeName'] ?? item['storeName'] ?? 'Retail Store').toString().toUpperCase();
           final storeNameKey = storeName.trim().toLowerCase();
 
           final history = ordersByStoreKey[id] ??

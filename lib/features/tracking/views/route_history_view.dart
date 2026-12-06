@@ -77,9 +77,10 @@ class _RouteHistoryContentState extends State<_RouteHistoryContent> {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Route History',
                   subtitle: 'Review a salesman’s route and recorded stops',
+                  onSearchChanged: model.setSearchQuery,
                 ),
                 Expanded(
                   child: model.isLoading

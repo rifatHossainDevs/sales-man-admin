@@ -47,9 +47,10 @@ class _RetailersViewContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Retailers',
                   subtitle: 'Stores registered by your salesmen',
+                  onSearchChanged: viewModel.setSearchQuery,
                 ),
                 Expanded(
                   child: viewModel.isLoading
@@ -293,7 +294,7 @@ class _RetailersViewContent extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(r.storeName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                Text(r.storeName.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                 Text('Owner: ${r.ownerName}', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                               ],
                             ),
@@ -446,7 +447,7 @@ class _RetailersViewContent extends StatelessWidget {
       return TrackingMapMarker(
         id: 'store-${r.id}',
         point: LatLng(r.lat, r.lng),
-        label: '${r.storeName} · ${r.area}',
+        label: '${r.storeName.toUpperCase()} · ${r.area}',
         initials: initials,
         color: r.dueAmount > 0 ? AppColors.danger : AppColors.primary,
         icon: Icons.storefront_rounded,
@@ -492,7 +493,7 @@ class _RetailersViewContent extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(r.storeName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          Text(r.storeName.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                           Text(
                             '${r.area} · ${r.lat.toStringAsFixed(4)}, ${r.lng.toStringAsFixed(4)} · Due: ৳${r.dueAmount.toStringAsFixed(0)}',
                             style: TextStyle(fontSize: 10, color: r.dueAmount > 0 ? AppColors.danger : AppColors.textSecondary),

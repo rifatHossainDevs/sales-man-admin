@@ -42,9 +42,10 @@ class _ProductsViewContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Products',
                   subtitle: 'Manage the catalogue your salesmen sell from the app',
+                  onSearchChanged: viewModel.setSearchQuery,
                 ),
                 Expanded(
                   child: viewModel.isLoading

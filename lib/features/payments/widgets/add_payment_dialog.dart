@@ -73,7 +73,7 @@ class _AddPaymentDialogState extends State<AddPaymentDialog> {
       trxId: 'CSH-${now.millisecondsSinceEpoch.toString().substring(7)}',
       invoiceNo: _invoiceController.text.trim(),
       salesmanName: _salesmanController.text.trim(),
-      retailerName: _retailerController.text.trim(),
+      retailerName: _retailerController.text.trim().toUpperCase(),
       amount: amount,
       status: _status,
       paidAt: 'Today, ${TimeOfDay.now().format(context)}',

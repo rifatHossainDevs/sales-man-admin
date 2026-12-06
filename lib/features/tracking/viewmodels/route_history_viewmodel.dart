@@ -29,12 +29,37 @@ class RouteHistoryViewModel extends ChangeNotifier {
   List<RouteHistoryPoint> _points = const [];
   String? _selectedSalesmanId;
   DateTime _selectedDate = DateTime.now();
+  String _searchQuery = '';
   bool _isLoading = true;
   String? _errorMessage;
   int _requestId = 0;
 
   List<SalesmanModel> get salesmen => List.unmodifiable(_salesmen);
-  List<RouteHistoryPoint> get points => List.unmodifiable(_points);
+  List<RouteHistoryPoint> get points {
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return List.unmodifiable(_points);
+    return List.unmodifiable(
+      _points.where((p) => p.placeName.toLowerCase().contains(q)),
+    );
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    final q = query.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      final matchedSalesman = _salesmen
+          .where((s) =>
+              s.name.toLowerCase().contains(q) ||
+              s.phone.toLowerCase().contains(q))
+          .firstOrNull;
+      if (matchedSalesman != null &&
+          matchedSalesman.id != _selectedSalesmanId) {
+        selectSalesman(matchedSalesman.id);
+        return;
+      }
+    }
+    notifyListeners();
+  }
   String? get selectedSalesmanId => _selectedSalesmanId;
   DateTime get selectedDate => _selectedDate;
   bool get isLoading => _isLoading;

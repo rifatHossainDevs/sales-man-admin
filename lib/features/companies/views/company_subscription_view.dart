@@ -80,9 +80,10 @@ class _CompanySubscriptionViewContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Company & Subscription',
                   subtitle: 'Dealer profile and subscription plan',
+                  onSearchChanged: companyVm.setQuery,
                 ),
                 Expanded(
                   child: companyVm.isLoading
@@ -206,13 +207,13 @@ class _CompanySubscriptionViewContent extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          // 9.1 Company ID readable text with copy button
+                          // 9.1 Company Code readable text with copy button
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Flexible(
                                 child: SelectableText(
-                                  'Company ID: ${company.id}',
+                                  'Company ID: ${company.companyCode}',
                                   style: const TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
@@ -224,12 +225,12 @@ class _CompanySubscriptionViewContent extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   Clipboard.setData(
-                                    ClipboardData(text: company.id),
+                                    ClipboardData(text: company.companyCode),
                                   );
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Company ID "${company.id}" copied to clipboard',
+                                        'Company ID "${company.companyCode}" copied to clipboard',
                                       ),
                                     ),
                                   );
@@ -256,7 +257,7 @@ class _CompanySubscriptionViewContent extends StatelessWidget {
             ],
           ),
           const Divider(height: 28, color: AppColors.cardBorder),
-          _infoRow(Icons.fingerprint_rounded, 'Company ID', company.id),
+          _infoRow(Icons.fingerprint_rounded, 'Company ID', company.companyCode),
           const SizedBox(height: 10),
           _infoRow(Icons.email_outlined, 'Email', company.email),
           const SizedBox(height: 10),

@@ -9,11 +9,11 @@ class RecentOrderModel {
 
   RecentOrderModel({
     required this.invoiceNo,
-    required this.retailerName,
+    required String retailerName,
     required this.salesmanName,
     required this.totalAmount,
     required this.paymentStatus,
     required this.shipmentStatus,
     this.paymentMethod = 'Cash',
-  });
+  }) : retailerName = retailerName.toUpperCase();
 }

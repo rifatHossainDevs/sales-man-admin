@@ -42,10 +42,11 @@ class _PerformanceContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Salesman Performance',
                   subtitle:
                       'Sales, orders and target progress from recorded order history',
+                  onSearchChanged: vm.setSearchQuery,
                 ),
                 Expanded(child: _performanceBody(context, vm)),
               ],

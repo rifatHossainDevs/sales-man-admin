@@ -25,12 +25,13 @@ class SubscriptionPlan {
 }
 
 class CompanyRecord {
-  final String id, name, email, phone, address, planId, status;
+  final String id, companyCode, name, email, phone, address, planId, status;
   final DateTime subscriptionStart, subscriptionEnd;
   final int admins, salesRepresentatives, customers;
 
   const CompanyRecord({
     required this.id,
+    this.companyCode = 'DLR962486',
     required this.name,
     required this.email,
     required this.phone,
@@ -44,6 +45,22 @@ class CompanyRecord {
     required this.customers,
   });
   bool get subscriptionExpired => subscriptionEnd.isBefore(DateTime.now());
+
+  /// Generates a deterministic non-sequential 6-digit DLR code from company ID and creation timestamp
+  static String generateDlrCode(String idStr, [String? createdAtRaw]) {
+    final parsed = createdAtRaw != null ? DateTime.tryParse(createdAtRaw) : null;
+    final ts = parsed?.millisecondsSinceEpoch ?? 1794355200000;
+    final input = '$idStr:$ts';
+    int hash = 2166136261;
+    for (int i = 0; i < input.length; i++) {
+      hash = (hash ^ input.codeUnitAt(i)) & 0xFFFFFFFF;
+      final low = hash & 0xFFFF;
+      final high = (hash >> 16) & 0xFFFF;
+      hash = ((low * 16777619) + (((high * 16777619) & 0xFFFF) << 16)) & 0xFFFFFFFF;
+    }
+    final sixDigits = 100000 + (hash % 900000);
+    return 'DLR$sixDigits';
+  }
 }
 
 class SubscriptionHistoryRecord {

@@ -136,9 +136,16 @@ class SalesmenRepository {
         final List pendingData = json.decode(pendingRes.body)['data'] ?? [];
         for (final item in pendingData) {
           if (item is Map && item['userType'] == 'seller') {
-            final id = (item['_id'] ?? '').toString();
-            if (id.isNotEmpty && !mergedById.containsKey(id)) {
-              mergedById[id] = Map<String, dynamic>.from(item);
+            final itemCompanyId = (item['companyId'] ?? '').toString();
+            final matchesCompany = cid.isEmpty ||
+                cid.startsWith('cmp_') ||
+                itemCompanyId.isEmpty ||
+                itemCompanyId == cid;
+            if (matchesCompany) {
+              final id = (item['_id'] ?? '').toString();
+              if (id.isNotEmpty && !mergedById.containsKey(id)) {
+                mergedById[id] = Map<String, dynamic>.from(item);
+              }
             }
           }
         }

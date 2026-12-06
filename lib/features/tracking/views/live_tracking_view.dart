@@ -78,9 +78,10 @@ class _LiveTrackingContentState extends State<_LiveTrackingContent> {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Live Tracking',
                   subtitle: 'Monitor your field team locations in real time',
+                  onSearchChanged: model.setSearchQuery,
                 ),
                 Expanded(
                   child: model.isLoading

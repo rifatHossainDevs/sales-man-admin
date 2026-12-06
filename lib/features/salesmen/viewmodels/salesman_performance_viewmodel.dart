@@ -56,8 +56,14 @@ class SalesmanPerformanceViewModel extends ChangeNotifier {
   DateTime? startDate;
   DateTime? endDate;
   String selectedQuickPeriod = 'All Time';
+  String _searchQuery = '';
   List<OrderModel> _orders = [];
   List<SalesmanModel> _salesmen = [];
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
 
   double _monthlyTargetFor(String salesmanName) {
     return MockPhase5Data.monthlySalesTargets[salesmanName] ??
@@ -141,7 +147,14 @@ class SalesmanPerformanceViewModel extends ChangeNotifier {
       }).toList();
 
   List<SalesmanPerformanceMetric> get metrics {
-    return _salesmen.map((salesman) {
+    final q = _searchQuery.trim().toLowerCase();
+    final filteredSalesmenList = q.isEmpty
+        ? _salesmen
+        : _salesmen.where((s) =>
+            s.name.toLowerCase().contains(q) ||
+            s.phone.toLowerCase().contains(q) ||
+            s.assignedTerritory.toLowerCase().contains(q)).toList();
+    return filteredSalesmenList.map((salesman) {
       final sName = salesman.name.trim().toLowerCase();
       final orders = filteredOrders
           .where((o) => o.salesmanName.trim().toLowerCase() == sName)

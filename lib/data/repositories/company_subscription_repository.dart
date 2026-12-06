@@ -53,8 +53,18 @@ class CompanySubscriptionRepository {
             status = latest.status;
           }
 
+          final resolvedId = (item['companyId'] ?? item['_id'] ?? companyId).toString();
+          String resolvedCode = (item['companyCode'] ?? '').toString().trim().toUpperCase();
+          if (resolvedCode.isEmpty) {
+            resolvedCode = CompanyRecord.generateDlrCode(
+              resolvedId,
+              item['createdAt']?.toString(),
+            );
+          }
+
           return CompanyRecord(
-            id: (item['companyId'] ?? item['_id'] ?? companyId).toString(),
+            id: resolvedId,
+            companyCode: resolvedCode,
             name: (item['companyName'] ?? 'Dealership Company').toString(),
             email: (item['companyEmail'] ?? '').toString(),
             phone: (item['companyPhone'] ?? '').toString(),
@@ -134,9 +144,13 @@ class CompanySubscriptionRepository {
               loaded.add(detailed);
             } else {
               final now = DateTime.now();
+              final fallbackCode = (item['companyCode'] ?? '').toString().trim().toUpperCase();
               loaded.add(
                 CompanyRecord(
                   id: id,
+                  companyCode: fallbackCode.isNotEmpty
+                      ? fallbackCode
+                      : CompanyRecord.generateDlrCode(id, item['createdAt']?.toString()),
                   name: (item['companyName'] ?? 'Dealership Company').toString(),
                   email: (item['companyEmail'] ?? '').toString(),
                   phone: (item['companyPhone'] ?? '').toString(),

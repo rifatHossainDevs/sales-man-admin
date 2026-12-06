@@ -46,9 +46,10 @@ class _PaymentsViewContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Payments',
                   subtitle: 'Collections made by your salesmen (Cash only)',
+                  onSearchChanged: viewModel.setSearchQuery,
                 ),
                 Expanded(
                   child: viewModel.isLoading
@@ -390,7 +391,7 @@ class _PaymentsViewContent extends StatelessWidget {
                       onTap: () => _openDetails(context, viewModel, p),
                     ),
                     DataCell(Text(p.salesmanName, style: const TextStyle(fontSize: 13))),
-                    DataCell(Text(p.retailerName, style: const TextStyle(fontSize: 13))),
+                    DataCell(Text(p.retailerName.toUpperCase(), style: const TextStyle(fontSize: 13))),
                     DataCell(
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

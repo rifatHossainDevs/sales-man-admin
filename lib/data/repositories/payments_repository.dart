@@ -97,7 +97,7 @@ class PaymentsRepository {
               id: idStr,
               trxId: formattedTrx,
               invoiceNo: (item['invoiceNo'] ?? item['invoiceNumber'] ?? 'INV-000').toString(),
-              retailerName: (item['retailerName'] ?? item['storeName'] ?? 'Retail Store').toString(),
+              retailerName: (item['retailerName'] ?? item['storeName'] ?? 'Retail Store').toString().toUpperCase(),
               salesmanName: (item['salesmanName'] ?? 'Sales Rep').toString(),
               paidAt: dateStr,
               amount: (item['amount'] as num?)?.toDouble() ?? 0.0,
@@ -144,9 +144,9 @@ class PaymentsRepository {
             final formattedTrx = 'TRX-${created.year}${created.month.toString().padLeft(2, '0')}${created.day.toString().padLeft(2, '0')}-$hex';
             final dateStr = '${created.day.toString().padLeft(2, '0')} ${months[created.month - 1]} ${created.year}';
 
-            final storeName = (storeInfo['storeName'] ?? customer['storeName'] ?? customer['fullName'] ?? 'Retail Store').toString();
+            final storeName = (storeInfo['storeName'] ?? customer['storeName'] ?? customer['fullName'] ?? 'Retail Store').toString().toUpperCase();
             final ownerName = (storeInfo['storeOwnerName'] ?? customer['storeOwnerName'] ?? customer['ownerName'] ?? customer['fullName'] ?? '').toString();
-            final retailerDisplay = ownerName.isNotEmpty && ownerName != storeName ? '$storeName ($ownerName)' : storeName;
+            final retailerDisplay = ownerName.isNotEmpty && ownerName.toUpperCase() != storeName ? '$storeName ($ownerName)' : storeName;
 
             return PaymentModel(
               id: idStr,

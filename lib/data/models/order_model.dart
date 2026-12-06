@@ -37,7 +37,7 @@ class OrderModel {
   OrderModel({
     required this.id,
     required this.invoiceNo,
-    required this.retailerName,
+    required String retailerName,
     required this.retailerOwner,
     required this.retailerPhone,
     required this.retailerAddress,
@@ -53,7 +53,7 @@ class OrderModel {
     required this.shipmentStatus,
     this.paymentMethod = 'Cash',
     required this.items,
-  });
+  }) : retailerName = retailerName.toUpperCase();
 
   double get dueAmount => totalAmount - paidAmount;
 

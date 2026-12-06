@@ -24,6 +24,7 @@ class DashboardViewModel extends ChangeNotifier {
   List<SalesmanDutyModel> _salesmenOnDuty = [];
   List<RecentOrderModel> _recentOrders = [];
   List<LowStockModel> _lowStockAlerts = [];
+  String _searchQuery = '';
 
   // Getters
   bool get isLoading => _isLoading;
@@ -32,9 +33,41 @@ class DashboardViewModel extends ChangeNotifier {
 
   List<KpiSummaryModel> get kpiSummaries => _kpiSummaries;
   List<SalesBarChartData> get salesChartData => _salesChartData;
-  List<SalesmanDutyModel> get salesmenOnDuty => _salesmenOnDuty;
-  List<RecentOrderModel> get recentOrders => _recentOrders;
-  List<LowStockModel> get lowStockAlerts => _lowStockAlerts;
+  List<SalesmanDutyModel> get salesmenOnDuty {
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return _salesmenOnDuty;
+    return _salesmenOnDuty
+        .where((s) =>
+            s.name.toLowerCase().contains(q) ||
+            s.location.toLowerCase().contains(q))
+        .toList();
+  }
+
+  List<RecentOrderModel> get recentOrders {
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return _recentOrders;
+    return _recentOrders
+        .where((o) =>
+            o.invoiceNo.toLowerCase().contains(q) ||
+            o.retailerName.toLowerCase().contains(q) ||
+            o.salesmanName.toLowerCase().contains(q))
+        .toList();
+  }
+
+  List<LowStockModel> get lowStockAlerts {
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return _lowStockAlerts;
+    return _lowStockAlerts
+        .where((p) =>
+            p.productName.toLowerCase().contains(q) ||
+            p.sku.toLowerCase().contains(q))
+        .toList();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
 
   int get onlineSalesmenCount =>
       _salesmenOnDuty.where((s) => s.isOnline).length;

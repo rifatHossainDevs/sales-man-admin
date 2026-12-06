@@ -45,9 +45,10 @@ class _OrdersViewContent extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                const AppTopbar(
+                AppTopbar(
                   title: 'Orders',
                   subtitle: 'All orders placed by your salesmen',
+                  onSearchChanged: viewModel.setSearchQuery,
                 ),
                 Expanded(
                   child: viewModel.isLoading
@@ -285,7 +286,7 @@ class _OrdersViewContent extends StatelessWidget {
                       ),
                       onTap: () => _openDetails(context, o),
                     ),
-                    DataCell(Text(o.retailerName, style: const TextStyle(fontSize: 13))),
+                    DataCell(Text(o.retailerName.toUpperCase(), style: const TextStyle(fontSize: 13))),
                     DataCell(Text(o.salesmanName, style: const TextStyle(fontSize: 13))),
                     DataCell(Text(o.date, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
                     DataCell(Text('৳ ${o.totalAmount.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),

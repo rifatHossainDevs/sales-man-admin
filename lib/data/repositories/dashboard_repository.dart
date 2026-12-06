@@ -373,7 +373,8 @@ class DashboardRepository {
                   storeInfo['storeOwnerName'] ??
                   customer['fullName'] ??
                   'Retail Store')
-              .toString();
+              .toString()
+              .toUpperCase();
           final salesmanName = (salesman['fullName'] ?? 'Sales Rep').toString();
 
           return RecentOrderModel(

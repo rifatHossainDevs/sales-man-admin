@@ -48,7 +48,7 @@ class RetailerDetailsDialog extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(retailer.storeName, style: AppTypography.h3Bold),
+                        Text(retailer.storeName.toUpperCase(), style: AppTypography.h3Bold),
                         const SizedBox(height: 2),
                         Text('Owner: ${retailer.ownerName} · Phone: ${retailer.phone}',
                             style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
