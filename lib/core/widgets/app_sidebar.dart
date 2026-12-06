@@ -17,9 +17,10 @@ class AppSidebar extends StatelessWidget {
     return Container(
       width: 260,
       color: AppColors.darkNavy,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           // Header Logo & Branding
           Padding(
             padding: const EdgeInsets.all(24),
@@ -237,6 +238,7 @@ class AppSidebar extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -272,11 +274,11 @@ class AppSidebar extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: () {
-          if (isActive) return;
           // Close drawer if open (for mobile)
           if (Scaffold.of(context).isDrawerOpen) {
             Navigator.of(context).pop();
           }
+          if (isActive) return;
           Navigator.of(context).pushReplacementNamed(route);
         },
         child: Padding(

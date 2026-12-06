@@ -439,50 +439,57 @@ class _TerritoriesViewContentState extends State<_TerritoriesViewContent> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Districts',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Districts',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    PopupMenuButton<String>(
-                      tooltip: 'Filter by Division',
-                      onSelected: (code) => viewModel.selectDivision(code),
-                      itemBuilder: (ctx) => [
-                        const PopupMenuItem(
-                          value: 'all',
-                          child: Text('All Divisions'),
-                        ),
-                        ...viewModel.divisions.map(
-                          (div) => PopupMenuItem(
-                            value: div.code,
-                            child: Text('${div.code}. ${div.name}'),
+                      const SizedBox(height: 2),
+                      PopupMenuButton<String>(
+                        tooltip: 'Filter by Division',
+                        onSelected: (code) => viewModel.selectDivision(code),
+                        itemBuilder: (ctx) => [
+                          const PopupMenuItem(
+                            value: 'all',
+                            child: Text('All Divisions'),
                           ),
-                        ),
-                      ],
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Division: ${viewModel.selectedDivisionName}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w500,
+                          ...viewModel.divisions.map(
+                            (div) => PopupMenuItem(
+                              value: div.code,
+                              child: Text('${div.code}. ${div.name}'),
                             ),
                           ),
-                          const Icon(Icons.arrow_drop_down, size: 16, color: AppColors.primary),
                         ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Division: ${viewModel.selectedDivisionName}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.arrow_drop_down, size: 16, color: AppColors.primary),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () => _showAddDistrict(context),
                   borderRadius: BorderRadius.circular(8),
@@ -625,27 +632,32 @@ class _TerritoriesViewContentState extends State<_TerritoriesViewContent> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Sub-districts',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Sub-districts',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'District: ${selectedDistrict?.name ?? "Select District"}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 2),
+                      Text(
+                        'District: ${selectedDistrict?.name ?? "Select District"}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () => _showAddSubDistrict(context),
                   borderRadius: BorderRadius.circular(8),
@@ -790,27 +802,32 @@ class _TerritoriesViewContentState extends State<_TerritoriesViewContent> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Areas',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Areas',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Sub-district: ${selectedSub?.name ?? "Select Sub-district"}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 2),
+                      Text(
+                        'Sub-district: ${selectedSub?.name ?? "Select Sub-district"}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () => _showAddArea(context),
                   borderRadius: BorderRadius.circular(8),
@@ -872,7 +889,10 @@ class _TerritoriesViewContentState extends State<_TerritoriesViewContent> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      crossAxisAlignment: WrapCrossAlignment.center,
                                       children: [
                                         Text(
                                           item.name,
@@ -882,8 +902,7 @@ class _TerritoriesViewContentState extends State<_TerritoriesViewContent> {
                                             color: isSelected ? AppColors.primary : AppColors.textPrimary,
                                           ),
                                         ),
-                                        if (item.assignedSalesman != null) ...[
-                                          const SizedBox(width: 8),
+                                        if (item.assignedSalesman != null)
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(
@@ -900,7 +919,6 @@ class _TerritoriesViewContentState extends State<_TerritoriesViewContent> {
                                               ),
                                             ),
                                           ),
-                                        ],
                                       ],
                                     ),
                                     const SizedBox(height: 2),

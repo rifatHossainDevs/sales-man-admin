@@ -52,6 +52,7 @@ class _DashboardViewContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<DashboardViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -92,7 +93,7 @@ class _DashboardViewContent extends StatelessWidget {
                           ),
                         )
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(isMobile ? 16 : 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -195,51 +196,29 @@ class _DashboardViewContent extends StatelessWidget {
   }
 
   Widget _buildKpiGrid(BuildContext context, DashboardViewModel viewModel) {
-    final isDesktop = ResponsiveLayout.isDesktop(context);
-    final isTablet = ResponsiveLayout.isTablet(context);
+    final items = viewModel.kpiSummaries;
+    if (items.isEmpty) return const SizedBox.shrink();
 
-    if (isDesktop) {
-      return Row(
-        children: viewModel.kpiSummaries.map((kpi) {
-          return Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(
-                right: kpi == viewModel.kpiSummaries.last ? 0 : 16,
-              ),
-              child: KpiCardWidget(model: kpi),
-            ),
-          );
-        }).toList(),
-      );
-    } else if (isTablet) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: KpiCardWidget(model: viewModel.kpiSummaries[0])),
-              const SizedBox(width: 16),
-              Expanded(child: KpiCardWidget(model: viewModel.kpiSummaries[1])),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: KpiCardWidget(model: viewModel.kpiSummaries[2])),
-              const SizedBox(width: 16),
-              Expanded(child: KpiCardWidget(model: viewModel.kpiSummaries[3])),
-            ],
-          ),
-        ],
-      );
-    } else {
-      return Column(
-        children: viewModel.kpiSummaries.map((kpi) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: KpiCardWidget(model: kpi),
-          );
-        }).toList(),
-      );
-    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= 960 ? 4 : (width >= 560 ? 2 : 1);
+        final spacing = width >= 560 ? 16.0 : 12.0;
+        final cardWidth = (width - spacing * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: items
+              .map(
+                (kpi) => SizedBox(
+                  width: cardWidth,
+                  child: KpiCardWidget(model: kpi),
+                ),
+              )
+              .toList(),
+        );
+      },
+    );
   }
 }

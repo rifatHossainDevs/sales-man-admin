@@ -33,6 +33,7 @@ class _PaymentsViewContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<PaymentsViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -55,7 +56,7 @@ class _PaymentsViewContent extends StatelessWidget {
                   child: viewModel.isLoading
                       ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(isMobile ? 16 : 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -82,8 +83,6 @@ class _PaymentsViewContent extends StatelessWidget {
   }
 
   Widget _buildKpiCards(BuildContext context, PaymentsViewModel viewModel) {
-    final isDesktop = ResponsiveLayout.isDesktop(context);
-
     final cards = [
       _metricCard(
         title: 'Total Order Value · ${viewModel.monthName}',
@@ -123,29 +122,22 @@ class _PaymentsViewContent extends StatelessWidget {
       ),
     ];
 
-    if (isDesktop) {
-      return Row(
-        children: cards
-            .map((c) => Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(right: c == cards.last ? 0 : 16),
-                    child: c,
-                  ),
-                ))
-            .toList(),
-      );
-    } else {
-      return Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: cards
-            .map((c) => SizedBox(
-                  width: (MediaQuery.of(context).size.width - 64) / 2,
-                  child: c,
-                ))
-            .toList(),
-      );
-    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= 960 ? 4 : (width >= 560 ? 2 : 1);
+        final spacing = width >= 560 ? 16.0 : 12.0;
+        final cardWidth = (width - spacing * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: cards
+              .map((c) => SizedBox(width: cardWidth, child: c))
+              .toList(),
+        );
+      },
+    );
   }
 
   Widget _metricCard({
@@ -158,7 +150,7 @@ class _PaymentsViewContent extends StatelessWidget {
     required Color iconColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -170,7 +162,15 @@ class _PaymentsViewContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                ),
+              ),
+              const SizedBox(width: 8),
               Container(
                 width: 34,
                 height: 34,
@@ -190,9 +190,10 @@ class _PaymentsViewContent extends StatelessWidget {
 
   Widget _buildSalesmanBreakdownCard(BuildContext context, PaymentsViewModel viewModel) {
     final collections = viewModel.salesmanCollections;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(isMobile ? 16 : 22),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -204,10 +205,13 @@ class _PaymentsViewContent extends StatelessWidget {
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Collection by salesman (Cash)',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              Expanded(
+                child: Text(
+                  'Collection by salesman (Cash)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
               ),
+              SizedBox(width: 8),
               Text('Current Month', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
             ],
           ),
@@ -215,28 +219,59 @@ class _PaymentsViewContent extends StatelessWidget {
           if (collections.isEmpty)
             const Text('No salesman collections recorded yet.', style: TextStyle(color: AppColors.textSecondary)),
           ...collections.map((s) {
+            final bar = ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: s.percentageOfMax,
+                minHeight: isMobile ? 10 : 12,
+                backgroundColor: AppColors.infoBg,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  s == collections.first ? AppColors.primary : const Color(0xFFBFD3FB),
+                ),
+              ),
+            );
+
+            if (isMobile) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            s.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '৳ ${s.amount.toStringAsFixed(0)}',
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    bar,
+                  ],
+                ),
+              );
+            }
+
             return Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Row(
                 children: [
                   SizedBox(
                     width: 130,
-                    child: Text(s.name, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                    child: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: s.percentageOfMax,
-                        minHeight: 12,
-                        backgroundColor: AppColors.infoBg,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          s == collections.first ? AppColors.primary : const Color(0xFFBFD3FB),
-                        ),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: bar),
                   const SizedBox(width: 16),
                   SizedBox(
                     width: 90,
@@ -260,19 +295,21 @@ class _PaymentsViewContent extends StatelessWidget {
     final totalCount = viewModel.allFilteredPayments.length;
     final totalPages = viewModel.totalPages;
     final currentPage = viewModel.currentPage;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Table Toolbar
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(isMobile ? 16 : 20),
             child: Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -312,7 +349,7 @@ class _PaymentsViewContent extends StatelessWidget {
 
                     // Search box
                     SizedBox(
-                      width: 200,
+                      width: isMobile ? double.infinity : 200,
                       height: 38,
                       child: TextField(
                         onChanged: viewModel.setSearchQuery,
@@ -430,54 +467,61 @@ class _PaymentsViewContent extends StatelessWidget {
 
           // Pagination Bar (< 1 2 3 >)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 14),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'Showing ${totalCount > 0 ? ((currentPage - 1) * viewModel.pageSize) + 1 : 0}–${(currentPage * viewModel.pageSize).clamp(0, totalCount)} of $totalCount payments',
                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded),
-                      onPressed: currentPage > 1
-                          ? () => viewModel.setCurrentPage(currentPage - 1)
-                          : null,
-                    ),
-                    for (int p = 1; p <= totalPages; p++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: InkWell(
-                          onTap: () => viewModel.setCurrentPage(p),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: currentPage == p ? AppColors.primary : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '$p',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: currentPage == p ? FontWeight.bold : FontWeight.normal,
-                                color: currentPage == p ? Colors.white : AppColors.textPrimary,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.chevron_left_rounded),
+                        onPressed: currentPage > 1
+                            ? () => viewModel.setCurrentPage(currentPage - 1)
+                            : null,
+                      ),
+                      for (int p = 1; p <= totalPages; p++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: InkWell(
+                            onTap: () => viewModel.setCurrentPage(p),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: currentPage == p ? AppColors.primary : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '$p',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: currentPage == p ? FontWeight.bold : FontWeight.normal,
+                                  color: currentPage == p ? Colors.white : AppColors.textPrimary,
+                                ),
                               ),
                             ),
                           ),
                         ),
+                      IconButton(
+                        icon: const Icon(Icons.chevron_right_rounded),
+                        onPressed: currentPage < totalPages
+                            ? () => viewModel.setCurrentPage(currentPage + 1)
+                            : null,
                       ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded),
-                      onPressed: currentPage < totalPages
-                          ? () => viewModel.setCurrentPage(currentPage + 1)
-                          : null,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

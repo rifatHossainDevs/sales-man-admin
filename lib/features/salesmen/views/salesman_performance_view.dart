@@ -77,8 +77,9 @@ class _PerformanceContent extends StatelessWidget {
         ),
       );
     }
+    final isMobile = ResponsiveLayout.isMobile(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

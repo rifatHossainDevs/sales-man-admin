@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/utils/responsive_layout.dart';
 import '../../../core/utils/web_platform.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
@@ -140,9 +141,29 @@ class _ProductDialogState extends State<ProductDialog> {
     Navigator.of(context).pop();
   }
 
+  Widget _fieldPair(bool isMobile, Widget first, Widget second) {
+    if (isMobile) {
+      return Column(
+        children: [
+          first,
+          const SizedBox(height: 16),
+          second,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 16),
+        Expanded(child: second),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.product != null;
+    final isMobile = ResponsiveLayout.isMobile(context);
     final categoryItems = {
       ...widget.categories.where((c) => c != 'All categories'),
       _selectedCategory,
@@ -153,11 +174,15 @@ class _ProductDialogState extends State<ProductDialog> {
     }.toList();
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 40,
+        vertical: 20,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620, maxHeight: 820),
         child: Padding(
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(isMobile ? 18 : 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -298,26 +323,20 @@ class _ProductDialogState extends State<ProductDialog> {
                           validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CustomTextField(
-                                label: 'Brand',
-                                hintText: 'e.g. Golden Mills',
-                                controller: _brandController,
-                                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: CustomTextField(
-                                label: 'SKU (Unique)',
-                                hintText: 'e.g. RIC-5K-002',
-                                controller: _skuController,
-                                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                              ),
-                            ),
-                          ],
+                        _fieldPair(
+                          isMobile,
+                          CustomTextField(
+                            label: 'Brand',
+                            hintText: 'e.g. Golden Mills',
+                            controller: _brandController,
+                            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                          ),
+                          CustomTextField(
+                            label: 'SKU (Unique)',
+                            hintText: 'e.g. RIC-5K-002',
+                            controller: _skuController,
+                            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         CustomTextField(
@@ -327,99 +346,83 @@ class _ProductDialogState extends State<ProductDialog> {
                           validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Category *', style: AppTypography.labelBold),
-                                  const SizedBox(height: 6),
-                                  DropdownButtonFormField<String>(
-                                    initialValue: _selectedCategory,
-                                    decoration: const InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                                    ),
-                                    items: categoryItems
-                                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                                        .toList(),
-                                    onChanged: (val) {
-                                      if (val != null) setState(() => _selectedCategory = val);
-                                    },
-                                  ),
-                                ],
+                        _fieldPair(
+                          isMobile,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Category *', style: AppTypography.labelBold),
+                              const SizedBox(height: 6),
+                              DropdownButtonFormField<String>(
+                                isExpanded: true,
+                                initialValue: _selectedCategory,
+                                decoration: const InputDecoration(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                ),
+                                items: categoryItems
+                                    .map((c) => DropdownMenuItem(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))
+                                    .toList(),
+                                onChanged: (val) {
+                                  if (val != null) setState(() => _selectedCategory = val);
+                                },
                               ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Supplier *', style: AppTypography.labelBold),
-                                  const SizedBox(height: 6),
-                                  DropdownButtonFormField<String>(
-                                    initialValue: _selectedSupplier,
-                                    decoration: const InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                                    ),
-                                    items: supplierItems
-                                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                                        .toList(),
-                                    onChanged: (val) {
-                                      if (val != null) setState(() => _selectedSupplier = val);
-                                    },
-                                  ),
-                                ],
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Supplier *', style: AppTypography.labelBold),
+                              const SizedBox(height: 6),
+                              DropdownButtonFormField<String>(
+                                isExpanded: true,
+                                initialValue: _selectedSupplier,
+                                decoration: const InputDecoration(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                ),
+                                items: supplierItems
+                                    .map((s) => DropdownMenuItem(value: s, child: Text(s, overflow: TextOverflow.ellipsis)))
+                                    .toList(),
+                                onChanged: (val) {
+                                  if (val != null) setState(() => _selectedSupplier = val);
+                                },
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CustomTextField(
-                                label: 'Price (৳)',
-                                hintText: '780',
-                                controller: _priceController,
-                                keyboardType: TextInputType.number,
-                                validator: (v) => v == null || double.tryParse(v) == null ? 'Valid price' : null,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: CustomTextField(
-                                label: 'Offer Price (৳)',
-                                hintText: '720 (Must be lower than price)',
-                                isRequired: false,
-                                controller: _offerPriceController,
-                                keyboardType: TextInputType.number,
-                              ),
-                            ),
-                          ],
+                        _fieldPair(
+                          isMobile,
+                          CustomTextField(
+                            label: 'Price (৳)',
+                            hintText: '780',
+                            controller: _priceController,
+                            keyboardType: TextInputType.number,
+                            validator: (v) => v == null || double.tryParse(v) == null ? 'Valid price' : null,
+                          ),
+                          CustomTextField(
+                            label: 'Offer Price (৳)',
+                            hintText: '720 (Must be lower than price)',
+                            isRequired: false,
+                            controller: _offerPriceController,
+                            keyboardType: TextInputType.number,
+                          ),
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CustomTextField(
-                                label: 'Unit',
-                                hintText: 'e.g. bag, bottle, kg',
-                                controller: _unitController,
-                                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: CustomTextField(
-                                label: 'Stock Quantity',
-                                hintText: '10',
-                                controller: _stockController,
-                                keyboardType: TextInputType.number,
-                                validator: (v) => v == null || int.tryParse(v) == null ? 'Valid stock' : null,
-                              ),
-                            ),
-                          ],
+                        _fieldPair(
+                          isMobile,
+                          CustomTextField(
+                            label: 'Unit',
+                            hintText: 'e.g. bag, bottle, kg',
+                            controller: _unitController,
+                            validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                          ),
+                          CustomTextField(
+                            label: 'Stock Quantity',
+                            hintText: '10',
+                            controller: _stockController,
+                            keyboardType: TextInputType.number,
+                            validator: (v) => v == null || int.tryParse(v) == null ? 'Valid stock' : null,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Row(
@@ -430,9 +433,11 @@ class _ProductDialogState extends State<ProductDialog> {
                               onChanged: (val) => setState(() => _isActive = val),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              _isActive ? 'Active (Visible to salesmen)' : 'Inactive (Hidden)',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                            Expanded(
+                              child: Text(
+                                _isActive ? 'Active (Visible to salesmen)' : 'Inactive (Hidden)',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
                             ),
                           ],
                         ),

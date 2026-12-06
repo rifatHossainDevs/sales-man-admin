@@ -64,6 +64,7 @@ class _LiveTrackingContentState extends State<_LiveTrackingContent> {
   Widget build(BuildContext context) {
     final model = context.watch<LiveTrackingViewModel>();
     final desktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
     final selected = model.selectedSalesman;
     final center = selected == null
         ? const LatLng(23.8103, 90.4125)
@@ -102,7 +103,7 @@ class _LiveTrackingContentState extends State<_LiveTrackingContent> {
                               compact,
                             );
                             return SingleChildScrollView(
-                              padding: const EdgeInsets.all(24),
+                              padding: EdgeInsets.all(isMobile ? 16 : 24),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -122,9 +123,27 @@ class _LiveTrackingContentState extends State<_LiveTrackingContent> {
                                       ),
                                     )
                                   else ...[
-                                    SizedBox(height: 430, child: map),
+                                    SizedBox(
+                                      height: isMobile ? 300 : 380,
+                                      child: TrackingMapView(
+                                        controller: _mapController,
+                                        initialCenter: center,
+                                        tileLayerOverride:
+                                            widget.tileLayerOverride,
+                                        markers: model.locations
+                                            .map(_mapMarker)
+                                            .toList(growable: false),
+                                      ),
+                                    ),
+                                    if (model.selectedSalesman != null) ...[
+                                      const SizedBox(height: 12),
+                                      _selectedDetails(
+                                        context,
+                                        model.selectedSalesman,
+                                      ),
+                                    ],
                                     const SizedBox(height: 16),
-                                    SizedBox(height: 430, child: list),
+                                    SizedBox(height: 380, child: list),
                                   ],
                                 ],
                               ),
@@ -628,9 +647,12 @@ class _LiveTrackingContentState extends State<_LiveTrackingContent> {
     children: [
       Icon(icon, size: 15, color: AppColors.textSecondary),
       const SizedBox(width: 5),
-      Text(
-        text,
-        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+      Flexible(
+        child: Text(
+          text,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+        ),
       ),
     ],
   );

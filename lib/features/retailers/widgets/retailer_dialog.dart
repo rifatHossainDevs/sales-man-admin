@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../data/models/retailer_model.dart';
@@ -79,16 +80,40 @@ class _RetailerDialogState extends State<RetailerDialog> {
     Navigator.of(context).pop();
   }
 
+  Widget _fieldPair(bool isMobile, Widget first, Widget second) {
+    if (isMobile) {
+      return Column(
+        children: [
+          first,
+          const SizedBox(height: 16),
+          second,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 16),
+        Expanded(child: second),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.retailer != null;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 40,
+        vertical: 20,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isMobile ? 18 : 28),
           child: Form(
             key: _formKey,
             child: Column(
@@ -99,9 +124,11 @@ class _RetailerDialogState extends State<RetailerDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      isEdit ? 'Edit Retailer' : 'Add New Retailer',
-                      style: AppTypography.h3Bold,
+                    Expanded(
+                      child: Text(
+                        isEdit ? 'Edit Retailer' : 'Add New Retailer',
+                        style: AppTypography.h3Bold,
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, color: AppColors.textSecondary),
@@ -111,73 +138,55 @@ class _RetailerDialogState extends State<RetailerDialog> {
                 ),
                 const Divider(height: 24, color: AppColors.cardBorder),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Store Name',
-                        hintText: 'e.g. Rahman Store',
-                        controller: _storeNameController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Owner Name',
-                        hintText: 'e.g. Abdur Rahman',
-                        controller: _ownerNameController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'Store Name',
+                    hintText: 'e.g. Rahman Store',
+                    controller: _storeNameController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Owner Name',
+                    hintText: 'e.g. Abdur Rahman',
+                    controller: _ownerNameController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Phone Number',
-                        hintText: 'e.g. 01712-345678',
-                        controller: _phoneController,
-                        keyboardType: TextInputType.phone,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Registered By (Salesman)',
-                        hintText: 'e.g. Rakib Hasan',
-                        controller: _registeredByController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'Phone Number',
+                    hintText: 'e.g. 01712-345678',
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Registered By (Salesman)',
+                    hintText: 'e.g. Rakib Hasan',
+                    controller: _registeredByController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Sub-district',
-                        hintText: 'e.g. Mirpur',
-                        controller: _subDistrictController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Area',
-                        hintText: 'e.g. Mirpur-10',
-                        controller: _areaController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'Sub-district',
+                    hintText: 'e.g. Mirpur',
+                    controller: _subDistrictController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Area',
+                    hintText: 'e.g. Mirpur-10',
+                    controller: _areaController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -197,17 +206,19 @@ class _RetailerDialogState extends State<RetailerDialog> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: const Text('Cancel', style: TextStyle(color: AppColors.textPrimary)),
                     ),
                     const SizedBox(width: 12),
-                    SizedBox(
-                      width: 140,
-                      child: CustomButton(
-                        text: isEdit ? 'Save Changes' : 'Add Store',
-                        onPressed: _submit,
+                    Flexible(
+                      child: SizedBox(
+                        width: 140,
+                        child: CustomButton(
+                          text: isEdit ? 'Save Changes' : 'Add Store',
+                          onPressed: _submit,
+                        ),
                       ),
                     ),
                   ],

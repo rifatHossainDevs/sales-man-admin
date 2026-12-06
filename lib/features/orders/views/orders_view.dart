@@ -32,6 +32,7 @@ class _OrdersViewContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<OrdersViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -54,7 +55,7 @@ class _OrdersViewContent extends StatelessWidget {
                   child: viewModel.isLoading
                       ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(isMobile ? 16 : 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -229,12 +230,14 @@ class _OrdersViewContent extends StatelessWidget {
     final currentPage = viewModel.currentPage;
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -318,59 +321,69 @@ class _OrdersViewContent extends StatelessWidget {
 
           // 5.4 Pagination Bar (< 1 2 3 >)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveLayout.isMobile(context) ? 14 : 20,
+              vertical: 14,
+            ),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'Showing ${totalCount > 0 ? ((currentPage - 1) * viewModel.pageSize) + 1 : 0}–${(currentPage * viewModel.pageSize).clamp(0, totalCount)} of $totalCount orders',
                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
-                Row(
-                  children: [
-                    // Previous Page Button
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded),
-                      onPressed: currentPage > 1
-                          ? () => viewModel.setCurrentPage(currentPage - 1)
-                          : null,
-                    ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Previous Page Button
+                      IconButton(
+                        icon: const Icon(Icons.chevron_left_rounded),
+                        onPressed: currentPage > 1
+                            ? () => viewModel.setCurrentPage(currentPage - 1)
+                            : null,
+                      ),
 
-                    // Page Number Buttons
-                    for (int p = 1; p <= totalPages; p++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: InkWell(
-                          onTap: () => viewModel.setCurrentPage(p),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: currentPage == p ? AppColors.primary : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '$p',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: currentPage == p ? FontWeight.bold : FontWeight.normal,
-                                color: currentPage == p ? Colors.white : AppColors.textPrimary,
+                      // Page Number Buttons
+                      for (int p = 1; p <= totalPages; p++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: InkWell(
+                            onTap: () => viewModel.setCurrentPage(p),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: currentPage == p ? AppColors.primary : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '$p',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: currentPage == p ? FontWeight.bold : FontWeight.normal,
+                                  color: currentPage == p ? Colors.white : AppColors.textPrimary,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
 
-                    // Next Page Button
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded),
-                      onPressed: currentPage < totalPages
-                          ? () => viewModel.setCurrentPage(currentPage + 1)
-                          : null,
-                    ),
-                  ],
+                      // Next Page Button
+                      IconButton(
+                        icon: const Icon(Icons.chevron_right_rounded),
+                        onPressed: currentPage < totalPages
+                            ? () => viewModel.setCurrentPage(currentPage + 1)
+                            : null,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

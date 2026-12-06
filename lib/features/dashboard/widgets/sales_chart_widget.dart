@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/responsive_layout.dart';
 import '../../../data/models/sales_chart_data_model.dart';
 
 class SalesChartWidget extends StatelessWidget {
@@ -30,8 +31,10 @@ class SalesChartWidget extends StatelessWidget {
       SalesChartPeriod.ninetyDays => '90 days',
     };
 
+    final isMobile = ResponsiveLayout.isMobile(context);
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(isMobile ? 16 : 20),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -40,30 +43,32 @@ class SalesChartWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Sales trend · $title',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sales trend · $title',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Recorded total ৳ ${(total * 100000).toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Recorded total ৳ ${(total * 100000).toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               Container(
                 decoration: BoxDecoration(
@@ -72,6 +77,7 @@ class SalesChartWidget extends StatelessWidget {
                   border: Border.all(color: AppColors.cardBorder),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _period('7D', SalesChartPeriod.sevenDays),
                     _period('30D', SalesChartPeriod.thirtyDays),
@@ -174,9 +180,9 @@ class SalesChartWidget extends StatelessWidget {
                                 ? AppColors.primary
                                 : const Color(0xFFB4C6FF),
                             width: data.length <= 7
-                                ? 24
+                                ? (isMobile ? 16 : 24)
                                 : data.length <= 30
-                                ? 6
+                                ? (isMobile ? 4 : 6)
                                 : 2.5,
                             borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(4),

@@ -262,6 +262,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<OrdersViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -282,7 +283,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(isMobile ? 16 : 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -293,8 +294,10 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                           alignment: WrapAlignment.spaceBetween,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 IconButton(
                                   icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
@@ -306,9 +309,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                                     }
                                   },
                                 ),
-                                const SizedBox(width: 8),
                                 StatusBadge(status: 'Payment ${_currentOrder.paymentStatus}'),
-                                const SizedBox(width: 8),
                                 StatusBadge(status: 'Shipment ${_currentOrder.shipmentStatus}'),
                               ],
                             ),
@@ -316,6 +317,7 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
                             // 4.3 Print Invoice Button & Actions
                             Wrap(
                               spacing: 8,
+                              runSpacing: 8,
                               children: [
                                 OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(
@@ -429,52 +431,61 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
   Widget _buildCompactTimelineCard() {
     final isDelivered = _currentOrder.shipmentStatus == 'Delivered';
     final isFailed = _currentOrder.shipmentStatus == 'Failed';
+    final isMobile = ResponsiveLayout.isMobile(context);
+
+    final dateInfo = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Ordered: ${_currentOrder.date}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+            Text(isDelivered ? 'Shipped: ${_currentOrder.date}' : 'Status: ${_currentOrder.shipmentStatus}',
+                style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+          ],
+        ),
+      ],
+    );
+
+    final stepsRow = Row(
+      children: [
+        _compactTimelineStep('Placed', isCompleted: true),
+        _compactTimelineLine(isCompleted: !isFailed),
+        _compactTimelineStep('Pending', isCompleted: !isFailed),
+        _compactTimelineLine(isCompleted: isDelivered),
+        _compactTimelineStep(isFailed ? 'Failed' : 'Delivered', isCompleted: isDelivered, isFailed: isFailed),
+      ],
+    );
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.cardBorder),
       ),
-      child: Row(
-        children: [
-          // Order Date Info
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Ordered: ${_currentOrder.date}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                  Text(isDelivered ? 'Shipped: ${_currentOrder.date}' : 'Status: ${_currentOrder.shipmentStatus}',
-                      style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
-                ],
-              ),
-            ],
-          ),
-
-          const SizedBox(width: 24),
-          const SizedBox(height: 24, child: VerticalDivider(width: 1, color: AppColors.cardBorder)),
-          const SizedBox(width: 24),
-
-          // Compact Timeline Steps
-          Expanded(
-            child: Row(
+      child: isMobile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _compactTimelineStep('Placed', isCompleted: true),
-                _compactTimelineLine(isCompleted: !isFailed),
-                _compactTimelineStep('Pending', isCompleted: !isFailed),
-                _compactTimelineLine(isCompleted: isDelivered),
-                _compactTimelineStep(isFailed ? 'Failed' : 'Delivered', isCompleted: isDelivered, isFailed: isFailed),
+                dateInfo,
+                const Divider(height: 20, color: AppColors.cardBorder),
+                stepsRow,
+              ],
+            )
+          : Row(
+              children: [
+                dateInfo,
+                const SizedBox(width: 24),
+                const SizedBox(height: 24, child: VerticalDivider(width: 1, color: AppColors.cardBorder)),
+                const SizedBox(width: 24),
+                Expanded(child: stepsRow),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -661,7 +672,10 @@ class _OrderDetailsViewContentState extends State<_OrderDetailsViewContent> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Grand Total (incl. 15% VAT)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              const Expanded(
+                child: Text('Grand Total (incl. 15% VAT)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              ),
+              const SizedBox(width: 8),
               Text('৳ ${grandTotal.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: AppColors.primary)),
             ],
           ),

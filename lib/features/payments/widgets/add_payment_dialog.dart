@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../data/models/payment_model.dart';
@@ -85,14 +86,39 @@ class _AddPaymentDialogState extends State<AddPaymentDialog> {
     Navigator.of(context).pop();
   }
 
+  Widget _fieldPair(bool isMobile, Widget first, Widget second) {
+    if (isMobile) {
+      return Column(
+        children: [
+          first,
+          const SizedBox(height: 16),
+          second,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 16),
+        Expanded(child: second),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveLayout.isMobile(context);
+
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 40,
+        vertical: 20,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isMobile ? 18 : 28),
           child: Form(
             key: _formKey,
             child: Column(
@@ -102,7 +128,9 @@ class _AddPaymentDialogState extends State<AddPaymentDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Record Cash Collection', style: AppTypography.h3Bold),
+                    const Expanded(
+                      child: Text('Record Cash Collection', style: AppTypography.h3Bold),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.close, color: AppColors.textSecondary),
                       onPressed: () => Navigator.of(context).pop(),
@@ -123,59 +151,49 @@ class _AddPaymentDialogState extends State<AddPaymentDialog> {
                     children: [
                       Icon(Icons.payments_outlined, color: AppColors.primary, size: 20),
                       SizedBox(width: 10),
-                      Text(
-                        'Method: Cash Payment Only',
-                        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
+                      Expanded(
+                        child: Text(
+                          'Method: Cash Payment Only',
+                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Invoice No.',
-                        hintText: 'e.g. INV-0043',
-                        controller: _invoiceController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Amount Collected (৳)',
-                        hintText: 'e.g. 15000',
-                        controller: _amountController,
-                        keyboardType: TextInputType.number,
-                        validator: (v) => v == null || double.tryParse(v) == null ? 'Valid amount required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'Invoice No.',
+                    hintText: 'e.g. INV-0043',
+                    controller: _invoiceController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Amount Collected (৳)',
+                    hintText: 'e.g. 15000',
+                    controller: _amountController,
+                    keyboardType: TextInputType.number,
+                    validator: (v) => v == null || double.tryParse(v) == null ? 'Valid amount required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Salesman',
-                        hintText: 'e.g. Rakib Hasan',
-                        controller: _salesmanController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Retailer',
-                        hintText: 'e.g. Rahman Store',
-                        controller: _retailerController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'Salesman',
+                    hintText: 'e.g. Rakib Hasan',
+                    controller: _salesmanController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Retailer',
+                    hintText: 'e.g. Rahman Store',
+                    controller: _retailerController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -183,6 +201,7 @@ class _AddPaymentDialogState extends State<AddPaymentDialog> {
                 const Text('Payment Status', style: AppTypography.labelBold),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _status,
                   decoration: const InputDecoration(
                     contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -212,17 +231,19 @@ class _AddPaymentDialogState extends State<AddPaymentDialog> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: const Text('Cancel', style: TextStyle(color: AppColors.textPrimary)),
                     ),
                     const SizedBox(width: 12),
-                    SizedBox(
-                      width: 150,
-                      child: CustomButton(
-                        text: 'Save Payment',
-                        onPressed: _submit,
+                    Flexible(
+                      child: SizedBox(
+                        width: 150,
+                        child: CustomButton(
+                          text: 'Save Payment',
+                          onPressed: _submit,
+                        ),
                       ),
                     ),
                   ],

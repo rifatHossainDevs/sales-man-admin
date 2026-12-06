@@ -169,6 +169,7 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<CategoriesSuppliersViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -191,7 +192,7 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
                   child: viewModel.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(isMobile ? 16 : 24),
                           child: isDesktop
                               ? Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,6 +227,7 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
   Widget _buildCategoriesCard(
       BuildContext context, CategoriesSuppliersViewModel viewModel) {
     final categories = viewModel.categories;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -238,31 +240,34 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
         children: [
           // Header
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(isMobile ? 16 : 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Categories',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Categories',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${viewModel.totalCategoriesCount} categories',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 2),
+                      Text(
+                        '${viewModel.totalCategoriesCount} categories',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () => _showAddCategoryDialog(context),
                   borderRadius: BorderRadius.circular(8),
@@ -294,60 +299,63 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
             ),
           ),
 
-          // Table Header
-          Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8FAFC),
-              border: Border(
-                top: BorderSide(color: AppColors.border),
-                bottom: BorderSide(color: AppColors.border),
+          // Table Header (Desktop & Tablet)
+          if (!isMobile)
+            Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF8FAFC),
+                border: Border(
+                  top: BorderSide(color: AppColors.border),
+                  bottom: BorderSide(color: AppColors.border),
+                ),
               ),
-            ),
-            child: const Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    'CATEGORY',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
+              child: const Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      'CATEGORY',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  flex: 4,
-                  child: Text(
-                    'DESCRIPTION',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      'DESCRIPTION',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(
-                  width: 70,
-                  child: Text(
-                    'PRODUCTS',
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
+                  SizedBox(
+                    width: 70,
+                    child: Text(
+                      'PRODUCTS',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 76), // Actions spacing
-              ],
-            ),
-          ),
+                  SizedBox(width: 76), // Actions spacing
+                ],
+              ),
+            )
+          else
+            const Divider(height: 1, color: AppColors.border),
 
           // Table Body
           if (categories.isEmpty)
@@ -369,6 +377,73 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
                   const Divider(height: 1, color: AppColors.border),
               itemBuilder: (context, index) {
                 final cat = categories[index];
+                if (isMobile) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                cat.name,
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              if (cat.description.isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  cat.description,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                              const SizedBox(height: 6),
+                              Text(
+                                '${cat.productCount} products',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildSmallIconButton(
+                              icon: Icons.edit_outlined,
+                              iconColor: AppColors.textSecondary,
+                              onTap: () => _showEditCategoryDialog(context, cat),
+                            ),
+                            const SizedBox(width: 6),
+                            _buildSmallIconButton(
+                              icon: Icons.delete_outline_rounded,
+                              iconColor: AppColors.danger,
+                              onTap: () =>
+                                  _showDeleteCategoryConfirmation(context, cat),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 12),
@@ -440,6 +515,7 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
   Widget _buildSuppliersCard(
       BuildContext context, CategoriesSuppliersViewModel viewModel) {
     final suppliers = viewModel.suppliers;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -452,31 +528,34 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
         children: [
           // Header
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(isMobile ? 16 : 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Suppliers',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Suppliers',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${viewModel.totalSuppliersCount} suppliers',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 2),
+                      Text(
+                        '${viewModel.totalSuppliersCount} suppliers',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () => _showAddSupplierDialog(context),
                   borderRadius: BorderRadius.circular(8),
@@ -508,60 +587,63 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
             ),
           ),
 
-          // Table Header
-          Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8FAFC),
-              border: Border(
-                top: BorderSide(color: AppColors.border),
-                bottom: BorderSide(color: AppColors.border),
+          // Table Header (Desktop & Tablet)
+          if (!isMobile)
+            Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF8FAFC),
+                border: Border(
+                  top: BorderSide(color: AppColors.border),
+                  bottom: BorderSide(color: AppColors.border),
+                ),
               ),
-            ),
-            child: const Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    'SUPPLIER',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
+              child: const Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      'SUPPLIER',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  flex: 4,
-                  child: Text(
-                    'CONTACT',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      'CONTACT',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(
-                  width: 70,
-                  child: Text(
-                    'PRODUCTS',
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
+                  SizedBox(
+                    width: 70,
+                    child: Text(
+                      'PRODUCTS',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 76), // Actions spacing
-              ],
-            ),
-          ),
+                  SizedBox(width: 76), // Actions spacing
+                ],
+              ),
+            )
+          else
+            const Divider(height: 1, color: AppColors.border),
 
           // Table Body
           if (suppliers.isEmpty)
@@ -583,6 +665,79 @@ class _CategoriesSuppliersViewContent extends StatelessWidget {
                   const Divider(height: 1, color: AppColors.border),
               itemBuilder: (context, index) {
                 final sup = suppliers[index];
+                if (isMobile) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                sup.name,
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              if (sup.location.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  sup.location,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 6),
+                              Text(
+                                '${sup.phone}${sup.email.isNotEmpty ? ' · ${sup.email}' : ''}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${sup.productCount} products',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildSmallIconButton(
+                              icon: Icons.edit_outlined,
+                              iconColor: AppColors.textSecondary,
+                              onTap: () => _showEditSupplierDialog(context, sup),
+                            ),
+                            const SizedBox(width: 6),
+                            _buildSmallIconButton(
+                              icon: Icons.delete_outline_rounded,
+                              iconColor: AppColors.danger,
+                              onTap: () =>
+                                  _showDeleteSupplierConfirmation(context, sup),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 10),

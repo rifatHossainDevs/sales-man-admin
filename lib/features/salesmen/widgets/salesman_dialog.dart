@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/utils/responsive_layout.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
 import '../../../data/models/salesman_model.dart';
@@ -83,16 +84,40 @@ class _SalesmanDialogState extends State<SalesmanDialog> {
     Navigator.of(context).pop();
   }
 
+  Widget _fieldPair(bool isMobile, Widget first, Widget second) {
+    if (isMobile) {
+      return Column(
+        children: [
+          first,
+          const SizedBox(height: 16),
+          second,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 16),
+        Expanded(child: second),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.salesman != null;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 40,
+        vertical: 20,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isMobile ? 18 : 28),
           child: Form(
             key: _formKey,
             child: Column(
@@ -103,9 +128,11 @@ class _SalesmanDialogState extends State<SalesmanDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      isEdit ? 'Edit Salesman' : 'Add New Salesman',
-                      style: AppTypography.h3Bold,
+                    Expanded(
+                      child: Text(
+                        isEdit ? 'Edit Salesman' : 'Add New Salesman',
+                        style: AppTypography.h3Bold,
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, color: AppColors.textSecondary),
@@ -124,51 +151,39 @@ class _SalesmanDialogState extends State<SalesmanDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Email',
-                        hintText: 'e.g. rakib@mail.com',
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (v) => v == null || !v.contains('@') ? 'Valid email required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Phone Number',
-                        hintText: 'e.g. 01811-223344',
-                        controller: _phoneController,
-                        keyboardType: TextInputType.phone,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'Email',
+                    hintText: 'e.g. rakib@mail.com',
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (v) => v == null || !v.contains('@') ? 'Valid email required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Phone Number',
+                    hintText: 'e.g. 01811-223344',
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'NID Number',
-                        hintText: 'e.g. 1990123456789',
-                        controller: _nidController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: CustomTextField(
-                        label: 'Assigned Territory',
-                        hintText: 'e.g. Mirpur, Dhaka',
-                        controller: _territoryController,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                    ),
-                  ],
+                _fieldPair(
+                  isMobile,
+                  CustomTextField(
+                    label: 'NID Number',
+                    hintText: 'e.g. 1990123456789',
+                    controller: _nidController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  CustomTextField(
+                    label: 'Assigned Territory',
+                    hintText: 'e.g. Mirpur, Dhaka',
+                    controller: _territoryController,
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -180,9 +195,11 @@ class _SalesmanDialogState extends State<SalesmanDialog> {
                       onChanged: (val) => setState(() => _isActive = val),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      _isActive ? 'Status: Active' : 'Status: Inactive',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    Expanded(
+                      child: Text(
+                        _isActive ? 'Status: Active' : 'Status: Inactive',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -196,17 +213,19 @@ class _SalesmanDialogState extends State<SalesmanDialog> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: const Text('Cancel', style: TextStyle(color: AppColors.textPrimary)),
                     ),
                     const SizedBox(width: 12),
-                    SizedBox(
-                      width: 140,
-                      child: CustomButton(
-                        text: isEdit ? 'Save Changes' : 'Add Salesman',
-                        onPressed: _submit,
+                    Flexible(
+                      child: SizedBox(
+                        width: 140,
+                        child: CustomButton(
+                          text: isEdit ? 'Save Changes' : 'Add Salesman',
+                          onPressed: _submit,
+                        ),
                       ),
                     ),
                   ],

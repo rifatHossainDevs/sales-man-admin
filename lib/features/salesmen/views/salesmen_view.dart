@@ -33,6 +33,7 @@ class _SalesmenViewContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<SalesmenViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -60,7 +61,7 @@ class _SalesmenViewContent extends StatelessWidget {
                           width: double.infinity,
                           color: AppColors.background,
                           child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(24),
+                            padding: EdgeInsets.all(isMobile ? 16 : 24),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -87,8 +88,6 @@ class _SalesmenViewContent extends StatelessWidget {
   }
 
   Widget _buildMetricsGrid(BuildContext context, SalesmenViewModel viewModel) {
-    final isDesktop = ResponsiveLayout.isDesktop(context);
-
     final cards = [
       _statCard('Total salesmen', '${viewModel.totalCount}', null),
       _statCard('Active', '${viewModel.activeCount}', AppColors.success),
@@ -100,33 +99,22 @@ class _SalesmenViewContent extends StatelessWidget {
       _statCard('Inactive', '${viewModel.inactiveCount}', AppColors.textMuted),
     ];
 
-    if (isDesktop) {
-      return Row(
-        children: cards
-            .map(
-              (c) => Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: c == cards.last ? 0 : 16),
-                  child: c,
-                ),
-              ),
-            )
-            .toList(),
-      );
-    } else {
-      return Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: cards
-            .map(
-              (c) => SizedBox(
-                width: (MediaQuery.of(context).size.width - 64) / 2,
-                child: c,
-              ),
-            )
-            .toList(),
-      );
-    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= 900 ? 4 : (width >= 320 ? 2 : 1);
+        final spacing = width >= 650 ? 16.0 : 12.0;
+        final cardWidth = (width - spacing * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: cards
+              .map((c) => SizedBox(width: cardWidth, child: c))
+              .toList(),
+        );
+      },
+    );
   }
 
   Widget _statCard(String title, String count, Color? color) {
@@ -245,6 +233,121 @@ class _SalesmenViewContent extends StatelessWidget {
     SalesmenViewModel viewModel,
     SalesmanModel s,
   ) {
+    final isMobile = ResponsiveLayout.isMobile(context);
+
+    if (isMobile) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.warning,
+                  child: Text(
+                    s.avatarInitials,
+                    style: const TextStyle(
+                      color: AppColors.surface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        s.email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              children: [
+                Text(
+                  'Phone: ${s.phone}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                Text(
+                  'NID: ${s.nid}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                Text(
+                  s.appliedDate ?? 'Applied recently',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    ),
+                    onPressed: () => viewModel.rejectSalesman(s.id),
+                    child: const Text(
+                      'Reject',
+                      style: TextStyle(color: AppColors.danger),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    ),
+                    icon: const Icon(Icons.check, size: 16, color: AppColors.surface),
+                    label: const Text(
+                      'Approve',
+                      style: TextStyle(color: AppColors.surface),
+                    ),
+                    onPressed: () => viewModel.approveSalesman(s.id),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -390,19 +493,21 @@ class _SalesmenViewContent extends StatelessWidget {
     SalesmenViewModel viewModel,
   ) {
     final salesmen = viewModel.filteredSalesmen;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Responsive Table Toolbar
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(isMobile ? 16 : 20),
             child: Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -454,7 +559,7 @@ class _SalesmenViewContent extends StatelessWidget {
 
                     // Search box
                     SizedBox(
-                      width: 200,
+                      width: isMobile ? double.infinity : 200,
                       height: 38,
                       child: TextField(
                         onChanged: viewModel.setSearchQuery,

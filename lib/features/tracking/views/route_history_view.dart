@@ -63,6 +63,7 @@ class _RouteHistoryContentState extends State<_RouteHistoryContent> {
   Widget build(BuildContext context) {
     final model = context.watch<RouteHistoryViewModel>();
     final desktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
     final firstPoint = model.points.isEmpty ? null : model.points.first;
     final center = firstPoint == null
         ? const LatLng(23.8103, 90.4125)
@@ -92,7 +93,7 @@ class _RouteHistoryContentState extends State<_RouteHistoryContent> {
                       : model.errorMessage != null
                       ? _errorState(model.errorMessage!)
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(isMobile ? 16 : 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -122,12 +123,12 @@ class _RouteHistoryContentState extends State<_RouteHistoryContent> {
                                   )
                                 else ...[
                                   SizedBox(
-                                    height: 420,
+                                    height: isMobile ? 320 : 420,
                                     child: _map(model, center),
                                   ),
                                   const SizedBox(height: 16),
                                   SizedBox(
-                                    height: 430,
+                                    height: 380,
                                     child: _timeline(model.points),
                                   ),
                                 ],
@@ -151,7 +152,7 @@ class _RouteHistoryContentState extends State<_RouteHistoryContent> {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       SizedBox(
-        width: 300,
+        width: ResponsiveLayout.isMobile(context) ? double.infinity : 300,
         child: DropdownButtonFormField<String>(
           initialValue: model.selectedSalesmanId,
           isExpanded: true,

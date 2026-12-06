@@ -34,6 +34,7 @@ class _RetailersViewContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<RetailersViewModel>();
     final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -56,7 +57,7 @@ class _RetailersViewContent extends StatelessWidget {
                   child: viewModel.isLoading
                       ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: EdgeInsets.all(isMobile ? 16 : 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -117,7 +118,7 @@ class _RetailersViewContent extends StatelessWidget {
 
         // Search Bar
         SizedBox(
-          width: 240,
+          width: ResponsiveLayout.isMobile(context) ? double.infinity : 240,
           height: 38,
           child: TextField(
             onChanged: viewModel.setSearchQuery,
@@ -248,12 +249,14 @@ class _RetailersViewContent extends StatelessWidget {
     final currentPage = viewModel.currentPage;
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -375,54 +378,64 @@ class _RetailersViewContent extends StatelessWidget {
 
           // Pagination Bar (< 1 2 3 >)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveLayout.isMobile(context) ? 14 : 20,
+              vertical: 14,
+            ),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'Showing ${totalCount > 0 ? ((currentPage - 1) * viewModel.pageSize) + 1 : 0}–${(currentPage * viewModel.pageSize).clamp(0, totalCount)} of $totalCount retailers',
                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded),
-                      onPressed: currentPage > 1
-                          ? () => viewModel.setCurrentPage(currentPage - 1)
-                          : null,
-                    ),
-                    for (int p = 1; p <= totalPages; p++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: InkWell(
-                          onTap: () => viewModel.setCurrentPage(p),
-                          borderRadius: BorderRadius.circular(6),
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: currentPage == p ? AppColors.primary : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '$p',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: currentPage == p ? FontWeight.bold : FontWeight.normal,
-                                color: currentPage == p ? Colors.white : AppColors.textPrimary,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.chevron_left_rounded),
+                        onPressed: currentPage > 1
+                            ? () => viewModel.setCurrentPage(currentPage - 1)
+                            : null,
+                      ),
+                      for (int p = 1; p <= totalPages; p++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: InkWell(
+                            onTap: () => viewModel.setCurrentPage(p),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: currentPage == p ? AppColors.primary : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '$p',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: currentPage == p ? FontWeight.bold : FontWeight.normal,
+                                  color: currentPage == p ? Colors.white : AppColors.textPrimary,
+                                ),
                               ),
                             ),
                           ),
                         ),
+                      IconButton(
+                        icon: const Icon(Icons.chevron_right_rounded),
+                        onPressed: currentPage < totalPages
+                            ? () => viewModel.setCurrentPage(currentPage + 1)
+                            : null,
                       ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded),
-                      onPressed: currentPage < totalPages
-                          ? () => viewModel.setCurrentPage(currentPage + 1)
-                          : null,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -455,11 +468,13 @@ class _RetailersViewContent extends StatelessWidget {
       );
     }).toList(growable: false);
 
+    final isMobile = ResponsiveLayout.isMobile(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 520,
+          height: isMobile ? 340 : 520,
           width: double.infinity,
           child: TrackingMapView(
             initialCenter: center,
@@ -475,6 +490,9 @@ class _RetailersViewContent extends StatelessWidget {
             runSpacing: 12,
             children: retailers.map((r) {
               return Container(
+                constraints: BoxConstraints(
+                  maxWidth: isMobile ? double.infinity : 360,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
@@ -485,20 +503,29 @@ class _RetailersViewContent extends StatelessWidget {
                 child: InkWell(
                   onTap: () => _openDetails(context, viewModel, r),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: isMobile ? MainAxisSize.max : MainAxisSize.min,
                     children: [
                       const Icon(Icons.location_on, color: AppColors.primary, size: 18),
                       const SizedBox(width: 6),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(r.storeName.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                          Text(
-                            '${r.area} · ${r.lat.toStringAsFixed(4)}, ${r.lng.toStringAsFixed(4)} · Due: ৳${r.dueAmount.toStringAsFixed(0)}',
-                            style: TextStyle(fontSize: 10, color: r.dueAmount > 0 ? AppColors.danger : AppColors.textSecondary),
-                          ),
-                        ],
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              r.storeName.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                            ),
+                            Text(
+                              '${r.area} · ${r.lat.toStringAsFixed(4)}, ${r.lng.toStringAsFixed(4)} · Due: ৳${r.dueAmount.toStringAsFixed(0)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 10, color: r.dueAmount > 0 ? AppColors.danger : AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
